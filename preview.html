@@ -19,6 +19,16 @@
 
   const A = document.getElementById('a'), B = document.getElementById('b');
 
+  function noBar(f) {
+    try {
+      const d = f.contentDocument;
+      if (!d || !d.head) return;
+      const st = d.createElement('style');
+      st.textContent = '::-webkit-scrollbar{width:0!important;height:0!important}html{scrollbar-width:none}';
+      d.head.appendChild(st);
+    } catch (e) {}
+  }
+
   function submitSaju() {
     const d = A.contentDocument;
     if (!d) return;
@@ -49,8 +59,8 @@
     }, 700);
   }
 
-  A.addEventListener('load', () => setTimeout(submitSaju, 900));
-  B.addEventListener('load', () => setTimeout(drawThree, 900));
+  A.addEventListener('load', () => { noBar(A); setTimeout(submitSaju, 900); });
+  B.addEventListener('load', () => { noBar(B); setTimeout(drawThree, 900); });
 </script>
 </body>
 </html>
