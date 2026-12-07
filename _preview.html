@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미리보기</title>
+<style>
+  html,body{margin:0;background:#EFE7F5;font-family:system-ui,sans-serif}
+  body{zoom:2;width:390px}
+  .phone{width:390px;height:844px;overflow:hidden;background:#fff}
+  iframe{width:390px;height:844px;border:0;display:block}
+</style>
+</head>
+<body>
+<div class="phone"><iframe id="f" src="./index.html"></iframe></div>
+<script>
+  const f = document.getElementById('f');
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode') || 'saju';
+
+  f.addEventListener('load', () => {
+    const d = f.contentDocument, w = f.contentWindow;
+    if (!d) return;
+    setTimeout(() => {
+      if (mode === 'saju') {
+        const form = d.querySelector('#sajuForm');
+        if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        setTimeout(() => { const el = d.querySelector('#resTop'); if (el) el.scrollIntoView({ block: 'start' }); }, 1400);
+      } else {
+        w.location.hash = '#tarot';
+        setTimeout(() => {
+          const three = d.querySelector('#modeSeg [data-mode="three"]');
+          if (three) three.click();
+          setTimeout(() => {
+            const pick = () => {
+              const cards = d.querySelectorAll('#fan .tc:not(.pull)');
+              if (cards.length) cards[Math.floor(cards.length / 2)].click();
+            };
+            pick(); setTimeout(pick, 700); setTimeout(pick, 1400);
+            setTimeout(() => {
+              const r = d.querySelector('#reading');
+              if (r) r.scrollIntoView({ block: 'start' });
+            }, 2400);
+          }, 900);
+        }, 800);
+      }
+    }, 900);
+  });
+</script>
+</body>
+</html>
