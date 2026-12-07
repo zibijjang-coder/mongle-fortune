@@ -3,7 +3,10 @@
 귀염뽀짝 파스텔 톤 **사주팔자 + 타로 22장** 웹앱(PWA).
 설치 없이 링크로 열고, 휴대폰 홈 화면에 추가하면 앱처럼 쓸 수 있어요.
 
-- 배포 주소: <https://zibijjang-coder.github.io/mongle-fortune/>
+**▶ <https://zibijjang-coder.github.io/mongle-fortune/>**
+
+![몽글 운세방 미리보기](docs/preview.png)
+
 - 만든 방식: 단일 `index.html` (바닐라 HTML/CSS/JS, 외부 라이브러리 0개, 빌드 없음)
 
 ## 기능
@@ -32,6 +35,7 @@
 | `sw.js` | 서비스워커 (오프라인 캐시) |
 | `icon-192.png` / `icon-512.png` | 홈 화면 아이콘 |
 | `apple-touch-icon.png` / `favicon-32.png` | iOS·브라우저 아이콘 |
+| `docs/preview.png` | 미리보기 이미지 (휴대폰 2대 화면) |
 | `tools/make_icons.py` | 아이콘 생성 스크립트 (PIL) |
 
 ## 로컬에서 열기
