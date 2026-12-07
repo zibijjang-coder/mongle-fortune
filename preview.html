@@ -24,7 +24,7 @@
     if (!d) return;
     const form = d.querySelector('#sajuForm');
     if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    setTimeout(() => { const el = d.querySelector('#resTop'); if (el) el.scrollIntoView({ block: 'start' }); }, 1500);
+    setTimeout(() => { const el = d.querySelector("#resTop"); if (el) { el.scrollIntoView({ block: "start" }); d.defaultView.scrollBy(0, -66); } }, 1500);
   }
 
   function drawThree() {
