@@ -24,7 +24,7 @@
     if (!d) return;
     const form = d.querySelector('#sajuForm');
     if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    setTimeout(() => { const el = d.querySelector("#resTop"); if (el) { const w = d.defaultView; w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 8); } }, 2800);
+    setTimeout(() => { const el = d.querySelector("#resTop"); if (el) { const w = d.defaultView; const go = () => w.scrollTo({ top: el.getBoundingClientRect().top + w.scrollY - 10, behavior: "instant" }); go(); setTimeout(go, 600); } }, 2800);
   }
 
   function drawThree() {
@@ -42,7 +42,7 @@
           const cards = d.querySelectorAll('#fan .tc:not(.pull)');
           if (cards.length && !/모두/.test(msg)) cards[Math.floor(cards.length / 2)].click();
           if (tries < 9) setTimeout(tick, 1400);
-          else setTimeout(() => { const r = d.querySelector('#readCard'); if (r) { const w = d.defaultView; w.scrollTo(0, r.getBoundingClientRect().top + w.scrollY - 8); } }, 2200);
+          else setTimeout(() => { const r = d.querySelector('#readCard'); if (r) { const w = d.defaultView; const go2 = () => w.scrollTo({ top: r.getBoundingClientRect().top + w.scrollY - 10, behavior: 'instant' }); go2(); setTimeout(go2, 600); } }, 2200);
         };
         tick();
       }, 900);
