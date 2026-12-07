@@ -256,7 +256,7 @@ button{cursor:pointer}
         <div class="field">
           <span class="lbl" id="lb-bd">생년월일</span>
           <div class="ymd" role="group" aria-labelledby="lb-bd">
-            <input class="in" id="by" type="number" inputmode="numeric" min="1900" max="2100" value="1984" aria-label="태어난 해">
+            <input class="in" id="by" type="number" inputmode="numeric" min="1900" max="2100" value="1995" aria-label="태어난 해">
             <select class="sel" id="bm" aria-label="태어난 달"></select>
             <select class="sel" id="bd" aria-label="태어난 날"></select>
           </div>
@@ -1109,7 +1109,7 @@ function renderSaju(S,birth){
   $('#sajuEdit').onclick=()=>{$('#sajuForm').scrollIntoView({behavior:reduced()?'auto':'smooth'});$('#by').focus({preventScroll:true});};
 }
 function initSaju(){
-  const saved=store.get('mongle_saju',{y:1984,m:9,d:24,h:-1,cal:'solar',sex:'M',leap:false,yaja:false});
+  const saved=store.get('mongle_saju',{y:1995,m:1,d:1,h:-1,cal:'solar',sex:'F',leap:false,yaja:false});
   $('#by').value=saved.y;fillMonths($('#bm'),saved.m);
   $('#bh').innerHTML=`<option value="-1">모름</option>`+HOURS.map((h,i)=>`<option value="${i}">${h[0]}시 (${BR[i]}) ${h[1]}</option>`).join('');
   $('#bh').value=saved.h;F.cal=saved.cal;F.sex=saved.sex;$('#leap').checked=saved.leap;$('#yaja').checked=saved.yaja;
