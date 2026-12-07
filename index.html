@@ -389,12 +389,15 @@ button{cursor:pointer}
 
 <!-- ========== 푸터 ========== -->
 <style>
+.inst{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:linear-gradient(135deg,#FFB3C1,#C9BBFF);color:#fff;font-weight:700;font-size:13.5px;padding:9px 16px;margin:0 auto 10px;box-shadow:0 6px 16px rgba(181,168,255,.35)}
+.inst:active{transform:scale(.97)}
 .foot{text-align:center;padding:10px 0 4px;font-size:13px;color:var(--sub)}
 .foot nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:6px}
 .foot button{border:0;background:none;color:var(--sub);font-weight:700;font-size:13.5px;min-height:40px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
 .foot p{margin:4px 0}
 </style>
 <footer class="foot">
+  <button type="button" id="installBtn" class="inst" hidden>📲 홈 화면에 추가</button>
   <nav aria-label="안내 문서">
     <button type="button" data-modal="privacy">개인정보처리방침</button>
     <button type="button" data-modal="terms">이용약관</button>
@@ -1230,6 +1233,35 @@ function init(){
 }
 init();
 
+})();
+</script>
+
+<script>
+/* 홈 화면에 추가 안내 (설치형 PWA) */
+(function(){
+  var btn=document.getElementById('installBtn');
+  if(!btn) return;
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone){btn.hidden=true;return;}
+  var dp=null, ua=navigator.userAgent, iOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document);
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;btn.hidden=false;});
+  setTimeout(function(){ if(!standalone) btn.hidden=false; },1200);
+  function guide(){
+    var t=document.getElementById('mTitle'), b=document.getElementById('mBody'), m=document.getElementById('modal');
+    if(!t||!b||!m) return;
+    t.textContent='홈 화면에 추가하기';
+    b.innerHTML = iOS
+      ? '<p style="margin:0 0 10px">아이폰·아이패드는 <b>사파리</b>에서 열고 아래 순서대로 눌러 주세요.</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li>화면 아래 <b>공유</b> 버튼(네모에서 화살표가 나오는 모양)을 눌러요</li><li>목록에서 <b>홈 화면에 추가</b>를 골라요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>'
+      : '<p style="margin:0 0 10px">안드로이드는 <b>크롬</b>에서 열고 아래 순서대로 눌러 주세요.</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요</li><li><b>설치</b>를 누르면 끝!</li></ol>'
+        + '<p style="margin:12px 0 0;color:#6F6482;font-size:13.5px">설치하면 인터넷이 느릴 때도 열리고, 아이콘만 눌러 바로 시작할 수 있어요.</p>';
+    m.classList.add('on');
+    document.body.style.overflow='hidden';
+    var c=document.getElementById('mClose'); if(c) c.focus();
+  }
+  btn.addEventListener('click',function(){
+    if(dp && dp.prompt){ dp.prompt(); dp.userChoice.then(function(r){ if(r&&r.outcome==='accepted') btn.hidden=true; dp=null; }).catch(function(){dp=null;}); return; }
+    guide();
+  });
 })();
 </script>
 </body>
