@@ -24,7 +24,7 @@
     if (!d) return;
     const form = d.querySelector('#sajuForm');
     if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    setTimeout(() => { const el = d.querySelector("#resTop"); if (el) { const w = d.defaultView; w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 74); } }, 1600);
+    setTimeout(() => { const el = d.querySelector("#resTop"); if (el) { const w = d.defaultView; w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 74); } }, 2800);
   }
 
   function drawThree() {
