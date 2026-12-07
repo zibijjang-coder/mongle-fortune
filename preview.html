@@ -35,12 +35,16 @@
       const three = d.querySelector('#modeSeg [data-mode="three"]');
       if (three) three.click();
       setTimeout(() => {
-        const pick = () => {
+        let tries = 0;
+        const tick = () => {
+          tries++;
+          const msg = (d.querySelector('#pickMsg') || {}).textContent || '';
           const cards = d.querySelectorAll('#fan .tc:not(.pull)');
-          if (cards.length) cards[Math.floor(cards.length / 2)].click();
+          if (cards.length && !/모두/.test(msg)) cards[Math.floor(cards.length / 2)].click();
+          if (tries < 9) setTimeout(tick, 1400);
+          else setTimeout(() => { const r = d.querySelector('#readCard'); if (r) r.scrollIntoView({ block: 'start' }); }, 1800);
         };
-        pick(); setTimeout(pick, 800); setTimeout(pick, 1600);
-        setTimeout(() => { const r = d.querySelector('#readCard'); if (r) r.scrollIntoView({ block: 'start' }); }, 3200);
+        tick();
       }, 900);
     }, 700);
   }
