@@ -945,6 +945,7 @@ const hasJong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&
 const jo=(w,t)=>{const j=hasJong(w);const c=w.charCodeAt(w.length-1)-0xAC00;return w+({'이':j?'이':'가','을':j?'을':'를','은':j?'은':'는','과':j?'과':'와','로':(j&&c%28!==8)?'으로':'로','의':'의'}[t]||'')};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const reduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobileLike=()=>((navigator.maxTouchPoints>0)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
 function kstNow(){const n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+540)*60000);}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200);}
 async function loading(msg,ms=900){const l=$('#loading');$('#loadMsg').textContent=msg;l.classList.add('on');await wait(reduced()?200:ms);l.classList.remove('on');}
@@ -976,7 +977,7 @@ async function copyText(t){
 async function share(text,opt){
   opt=opt||{};
   const url=utmBase(opt).toString();
-  try{if(navigator.share){await navigator.share({title:opt.title||'몽글 운세방',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  if(isMobileLike()){try{if(navigator.share){await navigator.share({title:opt.title||'몽글 운세방',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}}
   const full=text+'\n'+url;
   if(await copyText(full)){toast('결과와 링크를 복사했어요. 원하는 곳에 붙여 넣어 주세요');return;}
   openModal('복사해서 공유해요',`<p>아래 글을 길게 눌러 복사해 주세요.</p><textarea id="shareTa" readonly aria-label="공유할 내용">${esc(full)}</textarea>`);
@@ -998,7 +999,7 @@ async function shareInvite(){
   const text='내 사주랑 궁합 볼래? 😆\n링크를 누르고 네 생년월일만 넣으면 바로 궁합 점수가 나와!';
   const hint=$('#inviteHint');
   if(hint){hint.innerHTML=`초대 링크가 준비됐어요 · <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--lav-d);font-weight:700;word-break:break-all">${esc(url)}</a>`;hint.hidden=false}
-  try{if(navigator.share){await navigator.share({title:'몽글 운세방 궁합 초대',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(isMobileLike()&&navigator.share){await navigator.share({title:'몽글 운세방 궁합 초대',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   if(await copyText(text+'\n'+url)){toast('궁합 초대 링크를 복사했어요. 친구에게 붙여 넣어 주세요');return;}
   openModal('궁합 초대 링크',`<p>아래 링크를 복사해서 친구에게 보내 주세요.</p><textarea id="shareTa" readonly aria-label="초대 링크">${esc(text+'\n'+url)}</textarea>`);
   const ta=$('#shareTa');ta.focus();ta.select();
@@ -1032,16 +1033,16 @@ async function makeCardImage(spec){
     const secs=spec.lines.filter(s=>s&&s.text);
     const avail=H-y-170;
     let fs=31,lh=45;
-    const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+54});return h};
-    for(const cand of [31,29,27,25]){fs=cand;lh=fs+14;if(measure()<=avail)break}
+    const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+66});return h};
+    for(const cand of [31,29,27,25]){fs=cand;lh=fs+15;if(measure()<=avail)break}
     secs.forEach(s=>{
       c.textAlign='center';c.font=`700 25px ${FB}`;
       const lw=c.measureText(s.label).width+44;
       c.fillStyle='#FFE6EE';roundRect(c,W/2-lw/2,y-30,lw,44,22);c.fill();
-      c.fillStyle='#C1597A';c.fillText(s.label,W/2,y);y+=40;
+      c.fillStyle='#C1597A';c.fillText(s.label,W/2,y);y+=42;
       c.textAlign='left';c.font=`400 ${fs}px ${FB}`;c.fillStyle='#4A3F5C';
-      wrap(s.text,W-200).forEach(l=>{c.fillText(l,100,y+26);y+=lh});
-      y+=12;
+      wrap(s.text,W-200).forEach(l=>{c.fillText(l,100,y+32);y+=lh});
+      y+=24;
     });
     c.textAlign='center';c.fillStyle='#8E829F';c.font=`400 26px ${FB}`;
     c.fillText('가입 없이 10초 · 평생 무료',W/2,H-110);
@@ -1056,7 +1057,7 @@ async function saveCard(spec,name){
   const blob=await makeCardImage(spec);
   if(!blob){toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요');return;}
   const file=(typeof File!=='undefined')?new File([blob],name,{type:'image/png'}):null;
-  const mobileLike=(navigator.maxTouchPoints>0&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  const mobileLike=isMobileLike();
   if(mobileLike&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'몽글 운세방',text:spec.shareText||'몽글 운세방 결과 카드'});toast('결과 카드를 공유했어요');return}catch(e){if(e&&e.name==='AbortError')return}
   }
