@@ -1032,17 +1032,27 @@ async function makeCardImage(spec){
     c.strokeStyle='rgba(181,168,255,.5)';c.lineWidth=2;c.beginPath();c.moveTo(W/2-62,y);c.lineTo(W/2+62,y);c.stroke();y+=44;
     const secs=spec.lines.filter(s=>s&&s.text);
     const avail=H-y-170;
-    let fs=31,lh=45;
-    const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+66});return h};
-    for(const cand of [31,29,27,25]){fs=cand;lh=fs+15;if(measure()<=avail)break}
+    let fs=31,lh=47;
+    const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+72});return h};
+    for(const cand of [33,31,29,27,25]){fs=cand;lh=fs+16;if(measure()<=avail)break}
+    y+=Math.max(0,Math.min(56,(avail-measure())/2));
     secs.forEach(s=>{
       c.textAlign='center';c.font=`700 25px ${FB}`;
       const lw=c.measureText(s.label).width+44;
       c.fillStyle='#FFE6EE';roundRect(c,W/2-lw/2,y-30,lw,44,22);c.fill();
-      c.fillStyle='#C1597A';c.fillText(s.label,W/2,y);y+=42;
-      c.textAlign='left';c.font=`400 ${fs}px ${FB}`;c.fillStyle='#4A3F5C';
-      wrap(s.text,W-200).forEach(l=>{c.fillText(l,100,y+32);y+=lh});
-      y+=24;
+      c.fillStyle='#C1597A';c.fillText(s.label,W/2,y);y+=44;
+      c.textAlign='left';c.font=`400 ${fs}px ${FB}`;
+      wrap(s.text,W-200).forEach((l,i)=>{
+        let x=100,col='#4A3F5C';
+        if(i===0&&/^[★☆]/.test(l)){
+          const mm=l.match(/^([★☆]+)\s*/),pre=mm[0];
+          c.fillStyle='#F0A324';c.fillText(pre,x,y+34);
+          x+=c.measureText(pre).width;
+          c.fillStyle=col;c.fillText(l.slice(pre.length),x,y+34);
+        }else{c.fillStyle=col;c.fillText(l,x,y+34)}
+        y+=lh;
+      });
+      y+=28;
     });
     c.textAlign='center';c.fillStyle='#8E829F';c.font=`400 26px ${FB}`;
     c.fillText('가입 없이 10초 · 평생 무료',W/2,H-110);
@@ -1524,7 +1534,11 @@ function renderInvite(inv){
       <button class="btn btn-p" type="submit" style="margin-top:12px">💞 내 사주로 궁합 보기</button>
     </form>
     <p class="hint">생년월일은 내 기기 안에서만 계산되고 어디에도 저장·전송되지 않아요.</p>`;
-  out.insertBefore(box,out.firstChild);
+  const panel=$('#p-saju'),form=$('#sajuForm');
+  if(panel&&form)panel.insertBefore(box,form);else out.insertBefore(box,out.firstChild);
+  if(form)form.hidden=true;
+  if(out)out.hidden=true;
+  const restore=()=>{if(form)form.hidden=false;if(out)out.hidden=false;box.remove()};
   fillMonths($('#im'),1);fillDays($('#id'),1995,1,false,1);
   $('#ih').innerHTML=`<option value="-1">태어난 시 모름</option>`+HOURS.map((h,i)=>`<option value="${i}">${h[0]}시 (${BR[i]}) ${h[1]}</option>`).join('');
   $('#iy').onchange=$('#im').onchange=()=>fillDays($('#id'),+$('#iy').value||1995,+$('#im').value,false);
@@ -1538,6 +1552,14 @@ function renderInvite(inv){
     F.sex=sex;F.cal='solar';
     store.set('mongle_saju',{y,m,d,h,cal:'solar',sex,leap:false,yaja:false});
     await loading('몽글이가 두 사람의 사주를 맞춰 보는 중');
+    restore();
+    if($('#by'))$('#by').value=y;
+    if($('#bm'))$('#bm').value=m;
+    if($('#bd')){fillDays($('#bd'),y,m,false,d);$('#bd').value=d}
+    if($('#bh'))$('#bh').value=h;
+    $$('[data-sex]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sex===sex)));
+    $$('[data-cal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cal==='solar')));
+    if($('#leapWrap'))$('#leapWrap').hidden=true;
     renderSaju(calcSaju(y,m,d,h,false),{y,m,d});
     const py=$('#py'),pm=$('#pm'),pd=$('#pd');
     if(py&&pm&&pd){
