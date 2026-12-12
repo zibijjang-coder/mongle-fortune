@@ -1032,10 +1032,12 @@ async function makeCardImage(spec){
     c.strokeStyle='rgba(181,168,255,.5)';c.lineWidth=2;c.beginPath();c.moveTo(W/2-62,y);c.lineTo(W/2+62,y);c.stroke();y+=44;
     const secs=spec.lines.filter(s=>s&&s.text);
     const avail=H-y-170;
+    const gapFor=f=>Math.round(37+0.3*f);
     let fs=31,lh=47;
-    const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+72});return h};
-    for(const cand of [40,36,33,30,28,26,24]){fs=cand;lh=fs+17;if(measure()<=avail)break}
-    y+=Math.max(0,Math.min(140,(avail-measure())/2));
+    const measure=f=>{let h=0;const g=gapFor(f);secs.forEach(s=>{c.font=`400 ${f}px ${FB}`;h+=wrap(s.text,W-200).length*(f+17)+44+g});return h};
+    for(const cand of [40,36,33,30,28,26,24]){fs=cand;lh=fs+17;if(measure(fs)<=avail)break}
+    const gap=gapFor(fs);
+    y+=Math.max(0,Math.min(140,(avail-measure(fs))/2));
     secs.forEach(s=>{
       c.textAlign='center';c.font=`700 25px ${FB}`;
       const lw=c.measureText(s.label).width+44;
@@ -1053,7 +1055,7 @@ async function makeCardImage(spec){
         }else{c.fillStyle=col;c.fillText(l,x,by)}
         y+=lh;
       });
-      y+=28;
+      y+=gap;
     });
     c.textAlign='center';c.fillStyle='#8E829F';c.font=`400 26px ${FB}`;
     c.fillText('가입 없이 10초 · 평생 무료',W/2,H-110);
