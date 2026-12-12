@@ -1035,7 +1035,7 @@ async function makeCardImage(spec){
     let fs=31,lh=47;
     const measure=()=>{let h=0;secs.forEach(s=>{c.font=`400 ${fs}px ${FB}`;h+=wrap(s.text,W-200).length*lh+72});return h};
     for(const cand of [40,36,33,30,28,26,24]){fs=cand;lh=fs+17;if(measure()<=avail)break}
-    y+=Math.max(0,Math.min(90,(avail-measure())/2));
+    y+=Math.max(0,Math.min(140,(avail-measure())/2));
     secs.forEach(s=>{
       c.textAlign='center';c.font=`700 25px ${FB}`;
       const lw=c.measureText(s.label).width+44;
@@ -1044,12 +1044,13 @@ async function makeCardImage(spec){
       c.textAlign='left';c.font=`400 ${fs}px ${FB}`;
       wrap(s.text,W-200).forEach((l,i)=>{
         let x=100,col='#4A3F5C';
+        const by=y+Math.round(fs*1.05);
         if(i===0&&/^[★☆]/.test(l)){
           const mm=l.match(/^([★☆]+)\s*/),pre=mm[0];
-          c.fillStyle='#F0A324';c.fillText(pre,x,y+34);
+          c.fillStyle='#F0A324';c.fillText(pre,x,by);
           x+=c.measureText(pre).width;
-          c.fillStyle=col;c.fillText(l.slice(pre.length),x,y+34);
-        }else{c.fillStyle=col;c.fillText(l,x,y+34)}
+          c.fillStyle=col;c.fillText(l.slice(pre.length),x,by);
+        }else{c.fillStyle=col;c.fillText(l,x,by)}
         y+=lh;
       });
       y+=28;
@@ -1103,6 +1104,7 @@ function tarotCardSpec(){
   const tp=TOPICS[TS.topic],pos=MODES[TS.mode].pos,q=$('#tq')?$('#tq').value.trim():'';
   const lines=TS.picks.map((p,k)=>({label:pos[k],text:`${TAROT[p.i].n} (${p.rev?'역방향':'정방향'}) — ${(p.rev?TAROT[p.i].rv:TAROT[p.i].up).join(', ')}`}));
   if(TS.picks.length===1){const p0=TS.picks[0];lines.push({label:'풀이',text:p0.rev?TAROT[p0.i].rt:TAROT[p0.i].ut});}
+  else if(TS.picks.length===3){lines.push({label:'세 장을 엮어 보면',text:synth().slice(0,3).join(' ')});}
   lines.push({label:'몽글이의 조언',text:TAROT[TS.picks[TS.picks.length-1].i].a});
   return {title:`${MODES[TS.mode].n} 타로`,subtitle:`${tp.n}${q?' · '+q:''}`,lines,shareText:'몽글 운세방에서 타로 봤어!'};
 }
