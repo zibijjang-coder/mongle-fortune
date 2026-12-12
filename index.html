@@ -1056,7 +1056,8 @@ async function saveCard(spec,name){
   const blob=await makeCardImage(spec);
   if(!blob){toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요');return;}
   const file=(typeof File!=='undefined')?new File([blob],name,{type:'image/png'}):null;
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+  const mobileLike=(navigator.maxTouchPoints>0&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  if(mobileLike&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'몽글 운세방',text:spec.shareText||'몽글 운세방 결과 카드'});toast('결과 카드를 공유했어요');return}catch(e){if(e&&e.name==='AbortError')return}
   }
   const url=URL.createObjectURL(blob);
@@ -1330,8 +1331,8 @@ function renderSaju(S,birth){
       <div class="ny-item l"><span>💗 애정</span><p>${ny.t.l}</p></div>
     </div>
     ${ny.rel?`<p class="ny-note">${ny.rel}</p>`:''}
-    ${nyS.caution.length?`<h3 class="ny-sub">⚠️ 주의할 달</h3><div class="ny-month">${nyS.caution.map(x=>`<span class="chip" style="background:#FFE4EA;color:#C23E5B">${x.label}</span>`).join('')}</div><p class="hint">${nyS.caution.map(x=>x.why).join(' ')}</p>`:''}
-    ${nyS.chance.length?`<h3 class="ny-sub">🍀 기회의 달</h3><div class="ny-month">${nyS.chance.map(x=>`<span class="chip" style="background:#E6F7F1;color:#23795F">${x.label}</span>`).join('')}</div><p class="hint">${nyS.chance.map(x=>x.why).join(' ')}</p>`:''}
+    ${nyS.caution.length?`<h3 class="ny-sub">⚠️ 주의할 달</h3><div class="ny-month">${nyS.caution.map(x=>`<span class="chip" style="background:#FFE4EA;color:#C23E5B">${x.label}</span>`).join('')}</div><p class="hint">${nyS.caution.map(x=>`<b>${x.label}</b>은 ${x.why}`).join(' ')}</p>`:''}
+    ${nyS.chance.length?`<h3 class="ny-sub">🍀 기회의 달</h3><div class="ny-month">${nyS.chance.map(x=>`<span class="chip" style="background:#E6F7F1;color:#23795F">${x.label}</span>`).join('')}</div><p class="hint">${nyS.chance.map(x=>`<b>${x.label}</b>은 ${x.why}`).join(' ')}</p>`:''}
     <div class="res-actions" style="margin-top:14px"><button class="btn btn-s" type="button" id="nyImg">🖼 신년운세 카드 저장</button><button class="btn btn-s" type="button" id="nyShare">📤 신년운세 공유</button></div>
   </article>
   <article class="card" id="ghCard">
