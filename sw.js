@@ -3,7 +3,7 @@
  * - 문서 요청은 네트워크 우선(최신 코드가 먼저), 실패 시 캐시로 폴백
  * - 그 외 정적 파일은 캐시 우선 + 백그라운드 갱신
  */
-const VERSION = 'mongle-v3';
+const VERSION = 'mongle-v4';
 const SHELL = [
   './',
   './index.html',
