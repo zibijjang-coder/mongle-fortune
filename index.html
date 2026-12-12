@@ -1032,30 +1032,30 @@ async function makeCardImage(spec){
     c.strokeStyle='rgba(181,168,255,.5)';c.lineWidth=2;c.beginPath();c.moveTo(W/2-62,y);c.lineTo(W/2+62,y);c.stroke();y+=44;
     const secs=spec.lines.filter(s=>s&&s.text);
     const avail=H-y-170;
-    const gapFor=f=>Math.round(37+0.3*f);
+    const gap=46, offFor=f=>Math.max(10,Math.round(f*0.72-8));
     let fs=31,lh=47;
-    const measure=f=>{let h=0;const g=gapFor(f);secs.forEach(s=>{c.font=`400 ${f}px ${FB}`;h+=wrap(s.text,W-200).length*(f+17)+44+g});return h};
+    const measure=f=>{let h=0;const o=offFor(f),lh2=f+17;secs.forEach(s=>{c.font=`400 ${f}px ${FB}`;const n=wrap(s.text,W-200).length;h+=44+o+Math.max(0,n-1)*lh2+gap});return h};
     for(const cand of [40,36,33,30,28,26,24]){fs=cand;lh=fs+17;if(measure(fs)<=avail)break}
-    const gap=gapFor(fs);
     y+=Math.max(0,Math.min(140,(avail-measure(fs))/2));
+    const off=offFor(fs);
     secs.forEach(s=>{
       c.textAlign='center';c.font=`700 25px ${FB}`;
       const lw=c.measureText(s.label).width+44;
       c.fillStyle='#FFE6EE';roundRect(c,W/2-lw/2,y-30,lw,44,22);c.fill();
       c.fillStyle='#C1597A';c.fillText(s.label,W/2,y);y+=44;
       c.textAlign='left';c.font=`400 ${fs}px ${FB}`;
-      wrap(s.text,W-200).forEach((l,i)=>{
+      let by=y+off;
+      wrap(s.text,W-200).forEach(l=>{
         let x=100,col='#4A3F5C';
-        const by=y+Math.round(fs*1.05);
-        if(i===0&&/^[★☆]/.test(l)){
+        if(/^[★☆]/.test(l)){
           const mm=l.match(/^([★☆]+)\s*/),pre=mm[0];
           c.fillStyle='#F0A324';c.fillText(pre,x,by);
           x+=c.measureText(pre).width;
           c.fillStyle=col;c.fillText(l.slice(pre.length),x,by);
         }else{c.fillStyle=col;c.fillText(l,x,by)}
-        y+=lh;
+        by+=lh;
       });
-      y+=gap;
+      y=by-lh+gap;
     });
     c.textAlign='center';c.fillStyle='#8E829F';c.font=`400 26px ${FB}`;
     c.fillText('가입 없이 10초 · 평생 무료',W/2,H-110);
