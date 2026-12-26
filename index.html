@@ -420,6 +420,31 @@ button{cursor:pointer}
 </section>
 </main>
 
+<!-- ========== 결과 화면 하단 작은 추천 카드 (사주·신년운세·타로 결과가 나온 뒤에만 보여요) ========== -->
+<style>
+.promo{display:grid;gap:8px;margin:2px 0 12px}
+.promo a.pcard{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:9px 13px;text-decoration:none;color:var(--ink);box-shadow:var(--sh-s);font-size:14.5px;font-weight:700;line-height:1.4;transition:transform .2s,border-color .2s,box-shadow .2s}
+.promo a.pcard:hover{transform:translateY(-2px);border-color:#E6DCFF;box-shadow:var(--sh)}
+.promo a.pcard:active{transform:scale(.985)}
+.promo .pico{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px}
+.promo .ptxt{flex:1;min-width:0}
+.promo .pgo{flex:none;color:var(--coral-d);font-size:18px;font-weight:700;line-height:1}
+.promo .pnote{margin:0;font-size:11px;color:var(--sub);text-align:center}
+</style>
+<section class="promo" id="promo" hidden aria-label="추천 카드">
+  <a class="pcard" href="https://toss.shopping/_m/fsihPhxA" target="_blank" rel="noopener noreferrer sponsored">
+    <span class="pico" style="background:#E6F7F1" aria-hidden="true">🛍️</span>
+    <span class="ptxt">토스쇼핑 오늘의 특가 구경하기 · 고불소 치약 8개 16,130원 (62%)</span>
+    <span class="pgo" aria-hidden="true">›</span>
+  </a>
+  <a class="pcard" href="https://kmong.com/gig/968347" target="_blank" rel="noopener noreferrer">
+    <span class="pico" style="background:#FFF1F4" aria-hidden="true">📘</span>
+    <span class="ptxt">AI로 0원 부업·쇼츠 자동화 실전서 보기 (크몽)</span>
+    <span class="pgo" aria-hidden="true">›</span>
+  </a>
+  <p class="pnote">※ 제휴 링크 포함(구매 시 수수료 제공)</p>
+</section>
+
 <!-- ========== 푸터 ========== -->
 <style>
 .inst{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:linear-gradient(135deg,#FFB3C1,#C9BBFF);color:#fff;font-weight:700;font-size:13.5px;padding:9px 16px;margin:0 auto 10px;box-shadow:0 6px 16px rgba(181,168,255,.35)}
@@ -1403,6 +1428,7 @@ function renderSaju(S,birth){
   $('#nyShare').onclick=()=>share(`[몽글 운세방] 2027 정미년 신년운세 — ${ny.gz}년, 내 사주엔 '${ny.g}'의 기운!\n${ny.headline}\n재물: ${ny.t.m.slice(0,60)}…\n주의할 달: ${nyS.caution.map(x=>x.label).join(', ')||'특별히 없음'}`,{campaign:'newyear2027'});
   $('#ghInvite').onclick=()=>shareInvite();
   $('#sajuEdit').onclick=()=>{$('#sajuForm').scrollIntoView({behavior:reduced()?'auto':'smooth'});$('#by').focus({preventScroll:true});};
+  syncPromo();
 }
 function initSaju(){
   const saved=store.get('mongle_saju',{y:1995,m:1,d:1,h:-1,cal:'solar',sex:'F',leap:false,yaja:false});
@@ -1447,7 +1473,7 @@ function renderSlots(){const pos=MODES[TS.mode].pos,sp=$('#spread');sp.style.set
 const flipHTML=(p,on)=>`<div class="flip ${on?'on':''} ${p.rev?'rev':''}"><div class="fi"><div class="face back">${backSVG()}</div><div class="face front">${cardSVG(p.i)}</div></div></div>`;
 const capHTML=p=>`<div class="cn">${TAROT[p.i].n}</div><span class="ud ${p.rev?'r':''}">${p.rev?'역방향':'정방향'}</span>`;
 async function shuffleDeck(){if(TS.busy)return;TS.busy=true;
-  TS.picks=[];$('#tarotOut').innerHTML='';renderSlots();
+  TS.picks=[];$('#tarotOut').innerHTML='';syncPromo();renderSlots();
   TS.deck=shuffleArr([...Array(22).keys()]);buildFan();fanGeo();
   const cards=$$('#fan .tc');
   if(!reduced()){for(let r=0;r<3;r++){cards.forEach(c=>{c.style.setProperty('--r',((rnd()-.5)*14).toFixed(1)+'deg');c.style.setProperty('--x',((rnd()-.5)*70).toFixed(0)+'px');c.style.setProperty('--y',((rnd()-.5)*16).toFixed(0)+'px')});await wait(230);}
@@ -1486,6 +1512,7 @@ function renderReading(scroll){if(TS.picks.length<need())return;const tp=TOPICS[
   $('#againBtn').onclick=async()=>{$('#deckCard').scrollIntoView({behavior:reduced()?'auto':'smooth'});await shuffleDeck();};
   $('#tImg').onclick=()=>saveCard(tarotCardSpec(),'mongle-tarot.png');
   $('#tShare').onclick=()=>share(`[몽글 운세방 타로] ${MODES[TS.mode].n} · ${tp.n}${q?`\n질문: ${q}`:''}\n${TS.picks.map((p,k)=>`${pos[k]}: ${TAROT[p.i].n}(${p.rev?'역':'정'}) - ${(p.rev?TAROT[p.i].rv:TAROT[p.i].up).join(', ')}`).join('\n')}`,{campaign:'tarot_share'});
+  syncPromo();
   if(scroll)$('#readCard').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});}
 function saveHist(){const h=store.get('mongle_tarot',[]);h.unshift({t:Date.now(),m:TS.mode,tp:TS.topic,q:$('#tq').value.trim().slice(0,60),c:TS.picks.map(p=>[p.i,p.rev?1:0])});store.set('mongle_tarot',h.slice(0,12));renderHist();}
 function renderHist(){const h=store.get('mongle_tarot',[]),box=$('#hist');
@@ -1543,6 +1570,7 @@ function renderInvite(inv){
   if(panel&&form)panel.insertBefore(box,form);else out.insertBefore(box,out.firstChild);
   if(form)form.hidden=true;
   if(out)out.hidden=true;
+  syncPromo();
   const restore=()=>{if(form)form.hidden=false;if(out)out.hidden=false;box.remove()};
   fillMonths($('#im'),1);fillDays($('#id'),1995,1,false,1);
   $('#ih').innerHTML=`<option value="-1">태어난 시 모름</option>`+HOURS.map((h,i)=>`<option value="${i}">${h[0]}시 (${BR[i]}) ${h[1]}</option>`).join('');
@@ -1581,11 +1609,13 @@ function renderInvite(inv){
    탭 · 모달 · 시작
    ============================================================ */
 let fanRO=null;
+function syncPromo(){const p=$('#promo');if(!p)return;const onTarot=!$('#p-tarot').hidden;p.hidden=onTarot?!$('#readCard'):(!$('#resTop')||$('#sajuOut').hidden);}
 function setTab(name){if(name!=='saju'&&name!=='tarot')name='saju';
   $('#p-saju').hidden=name!=='saju';$('#p-tarot').hidden=name!=='tarot';
   $$('.bnav [data-tab]').forEach(b=>{if(b.dataset.tab===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(name==='tarot')requestAnimationFrame(layoutFan);
-  document.title=name==='tarot'?'타로 · 몽글 운세방':'몽글 운세방';}
+  document.title=name==='tarot'?'타로 · 몽글 운세방':'몽글 운세방';
+  syncPromo();}
 function initSky(){const sky=$('#sky'),cols=['#FFD166','#B5A8FF','#FF8FA3','#8FD9C4'];sky.innerHTML=[...Array(26)].map(()=>`<i style="left:${(rnd()*100).toFixed(1)}%;top:${(rnd()*100).toFixed(1)}%;--s:${(6+rnd()*10).toFixed(0)}px;--c:${cols[Math.floor(rnd()*4)]};--d:${(2.5+rnd()*3).toFixed(1)}s;--dl:${(rnd()*4).toFixed(1)}s"></i>`).join('');}
 function init(){
   $$('[data-mg]').forEach(el=>{el.style.width=el.dataset.mg+'px';el.innerHTML=mascot();});
